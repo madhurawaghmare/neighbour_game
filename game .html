@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D Map - Serve the Neighbourhood</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    background: #eaf4ff;
+    color: #172544;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+h1 {
+    margin-bottom: 5px;
+}
+
+.subtitle {
+    color: #2875b9;
+    font-weight: bold;
+}
+
+.game {
+    position: relative;
+    background: #82e8b1;
+    border: 5px solid #292e63;
+    border-radius: 20px;
+    height: 470px;
+    overflow: hidden;
+}
+
+/* Game title */
+
+.game-title {
+    position: absolute;
+    top: 5px;
+    left: 22%;
+    width: 55%;
+    text-align: center;
+    background: #ff791d;
+    color: white;
+    border: 3px solid #292e63;
+    border-radius: 15px;
+    padding: 7px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.home-label {
+    position: absolute;
+    top: 12px;
+    left: 10px;
+    background: white;
+    border: 2px solid #292e63;
+    border-radius: 15px;
+    padding: 5px 12px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+/* Map */
+
+.map {
+    position: absolute;
+    left: 0;
+    top: 45px;
+    bottom: 10px;
+    width: 70%;
+    background: #b6f5d1;
+    border: 2px solid #292e63;
+    overflow: hidden;
+}
+
+/* Roads */
+
+.road-horizontal {
+    position: absolute;
+    top: 49%;
+    left: 0;
+    width: 100%;
+    height: 30px;
+    background: #777f89;
+    border-top: 2px solid white;
+    border-bottom: 2px solid white;
+}
+
+.road-vertical {
+    position: absolute;
+    left: 46%;
+    top: 0;
+    height: 100%;
+    width: 30px;
+    background: #777f89;
+    border-left: 2px solid white;
+    border-right: 2px solid white;
+}
+
+.road-horizontal::after {
+    content: "";
+    position: absolute;
+    top: 13px;
+    width: 100%;
+    border-top: 3px dashed white;
+}
+
+.road-vertical::after {
+    content: "";
+    position: absolute;
+    left: 13px;
+    height: 100%;
+    border-left: 3px dashed white;
+}
+
+/* Houses */
+
+.house {
+    position: absolute;
+    font-size: 35px;
+    cursor: pointer;
+    z-index: 2;
+    transform: translate(-50%, -50%);
+    transition: transform 0.2s;
+}
+
+.house:hover {
+    transform: translate(-50%, -50%) scale(1.2);
+}
+
+.house.main {
+    font-size: 49px;
+    cursor: default;
+}
+
+.house.selected {
+    filter: drop-shadow(0 0 7px #ff8c00);
+}
+
+.house-number {
+    position: absolute;
+    background: #7134e8;
+    color: white;
+    border: 1px solid white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    top: -13px;
+    right: -8px;
+}
+
+/* Service panel */
+
+.panel {
+    position: absolute;
+    right: 8px;
+    top: 45px;
+    bottom: 10px;
+    width: 27%;
+    background: #fff3e8;
+    border: 2px solid #292e63;
+    border-radius: 15px;
+    padding: 10px;
+}
+
+.panel h3 {
+    text-align: center;
+    background: #ff791d;
+    color: white;
+    border-radius: 12px;
+    padding: 8px;
+    margin: 0 0 12px;
+    font-size: 13px;
+}
+
+.service {
+    width: 100%;
+    margin-bottom: 9px;
+    background: white;
+    border: 2px solid #65738d;
+    border-radius: 10px;
+    color: #172544;
+}
+
+.service.active {
+    background: #e4ffb7;
+    border-color: #20bb6b;
+}
+
+button {
+    cursor: pointer;
+    padding: 9px;
+    font-weight: bold;
+}
+
+button:hover {
+    filter: brightness(1.08);
+}
+
+.residents {
+    background: #7838e8;
+    color: white;
+    border-radius: 12px;
+    padding: 8px;
+    text-align: center;
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+/* Bottom information */
+
+.information {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.card {
+    background: white;
+    border: 2px solid #d5e2f1;
+    border-radius: 12px;
+    padding: 13px;
+}
+
+.card h3 {
+    margin-top: 0;
+}
+
+input {
+    padding: 9px;
+    width: 75px;
+    border: 2px solid #9aacc4;
+    border-radius: 7px;
+}
+
+.start-btn {
+    background: #20c66b;
+    color: #102c24;
+    border: 2px solid #292e63;
+    border-radius: 8px;
+}
+
+.message {
+    font-weight: bold;
+    color: #2875b9;
+    min-height: 25px;
+    margin-top: 10px;
+}
+
+.status {
+    line-height: 1.8;
+    font-size: 14px;
+}
+
+@media(max-width:650px) {
+    body { padding: 8px; }
+    .game { height: 650px; }
+    .map { width: 100%; height: 330px; bottom: auto; }
+    .panel {
+        top: 385px;
+        left: 5px;
+        right: 5px;
+        width: auto;
+        height: 245px;
+    }
+    .information { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Game 3: D Map</h1>
+<p class="subtitle">
+Data Structure: Priority Queue (Min-Heap by Distance)
+</p>
+
+<div class="game">
+
+<div class="home-label">HOME SCREEN</div>
+
+<div class="game-title">D MAP - SERVE THE NEIGHBOURHOOD</div>
+
+<!-- Neighbourhood map -->
+
+<div class="map" id="map">
+
+<div class="road-horizontal"></div>
+<div class="road-vertical"></div>
+
+</div>
+
+<!-- Service panel -->
+
+<div class="panel">
+
+<h3>CHOOSE SERVICE</h3>
+
+<button class="service" onclick="chooseService('Electricity',this)">
+💡 Electricity
+</button>
+
+<button class="service" onclick="chooseService('Food',this)">
+🍎 Food
+</button>
+
+<button class="service" onclick="chooseService('Water',this)">
+💧 Water
+</button>
+
+<div class="residents">
+Residents: <span id="residentCount">0</span>
+</div>
+
+<p style="font-size:12px">
+Select a service and click the nearest house.
+</p>
+
+<button class="start-btn" onclick="startGame()">
+RESTART GAME
+</button>
+
+</div>
+
+</div>
+
+<!-- Information section -->
+
+<div class="information">
+
+<div class="card">
+
+<h3>🏠 Add Residents</h3>
+
+<label>Number of homes:</label>
+
+<input type="number" id="homeCount"
+min="1" max="10" value="5">
+
+<button class="start-btn" onclick="startGame()">
+START GAME
+</button>
+
+<div class="message" id="message">
+Start the game to serve your neighbours.
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>📊 Game Status</h3>
+
+<div class="status">
+Total Homes: <b id="total">0</b><br>
+Homes Served: <b id="served">0</b><br>
+Wrong Choices: <b id="wrong">0</b><br>
+Current Service: <b id="currentService">None</b><br>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+// Home information
+let homes = [];
+let served = 0;
+let wrong = 0;
+let selectedService = null;
+let gameOver = false;
+
+// Main home position
+const mainHome = {
+    x: 25,
+    y: 25
+};
+
+// Distance calculation
+function distance(home) {
+
+    let dx = home.x - mainHome.x;
+    let dy = home.y - mainHome.y;
+
+    return Math.sqrt(dx * dx + dy * dy);
+}
+
+
+// MIN HEAP PRIORITY QUEUE
+
+class MinHeap {
+
+    constructor() {
+        this.heap = [];
+    }
+
+    insert(home) {
+
+        this.heap.push(home);
+
+        let i = this.heap.length - 1;
+
+        while (i > 0) {
+
+            let parent = Math.floor((i - 1) / 2);
+
+            if (
+                distance(this.heap[parent]) <=
+                distance(this.heap[i])
+            ) {
+                break;
+            }
+
+            [this.heap[parent], this.heap[i]] =
+            [this.heap[i], this.heap[parent]];
+
+            i = parent;
+        }
+    }
+
+    extractMin() {
+
+        if (this.heap.length === 0)
+            return null;
+
+        let minimum = this.heap[0];
+
+        let last = this.heap.pop();
+
+        if (this.heap.length > 0) {
+
+            this.heap[0] = last;
+
+            let i = 0;
+
+            while (true) {
+
+                let left = 2 * i + 1;
+                let right = 2 * i + 2;
+                let smallest = i;
+
+                if (
+                    left < this.heap.length &&
+                    distance(this.heap[left]) <
+                    distance(this.heap[smallest])
+                ) {
+                    smallest = left;
+                }
+
+                if (
+                    right < this.heap.length &&
+                    distance(this.heap[right]) <
+                    distance(this.heap[smallest])
+                ) {
+                    smallest = right;
+                }
+
+                if (smallest === i)
+                    break;
+
+                [this.heap[i], this.heap[smallest]] =
+                [this.heap[smallest], this.heap[i]];
+
+                i = smallest;
+            }
+        }
+
+        return minimum;
+    }
+
+    peek() {
+        return this.heap[0] || null;
+    }
+}
+
+
+// Generate homes
+
+function generateHomes(count) {
+
+    homes = [];
+
+    const positions = [
+        [60, 20],
+        [15, 65],
+        [80, 65],
+        [75, 20],
+        [48, 80],
+        [12, 82],
+        [90, 40],
+        [35, 35],
+        [65, 85],
+        [30, 80]
+    ];
+
+    for (let i = 0; i < count; i++) {
+
+        homes.push({
+            id: i + 1,
+            x: positions[i][0],
+            y: positions[i][1],
+            served: false
+        });
+    }
+}
+
+
+// Draw map
+
+function drawMap() {
+
+    const map = document.getElementById("map");
+
+    map.innerHTML = `
+        <div class="road-horizontal"></div>
+        <div class="road-vertical"></div>
+    `;
+
+    // Main home
+    let main = document.createElement("div");
+
+    main.className = "house main";
+    main.innerHTML = "🏠";
+    main.style.left = mainHome.x + "%";
+    main.style.top = mainHome.y + "%";
+
+    map.appendChild(main);
+
+    // Neighbourhood trees
+    for (let i = 0; i < 4; i++) {
+
+        let tree = document.createElement("div");
+
+        tree.innerHTML = "🌳";
+        tree.style.position = "absolute";
+        tree.style.left = (5 + i * 25) + "%";
+        tree.style.top = (75 - (i % 2) * 55) + "%";
+
+        map.appendChild(tree);
+    }
+
+    // Resident homes
+    homes.forEach(home => {
+
+        let house = document.createElement("div");
+
+        house.className = "house";
+        house.id = "house" + home.id;
+
+        house.style.left = home.x + "%";
+        house.style.top = home.y + "%";
+
+        house.innerHTML =
+            `🏠<span class="house-number">${home.id}</span>`;
+
+        if (home.served) {
+            house.style.opacity = "0.35";
+            house.style.cursor = "default";
+        } else {
+            house.onclick = () => serveHome(home.id);
+        }
+
+        map.appendChild(house);
+    });
+}
+
+
+// Start game
+
+function startGame() {
+
+    let count = parseInt(
+        document.getElementById("homeCount").value
+    );
+
+    if (isNaN(count) || count < 1 || count > 10) {
+        alert("Please enter between 1 and 10 homes.");
+        return;
+    }
+
+    served = 0;
+    wrong = 0;
+    gameOver = false;
+    selectedService = null;
+
+    document.querySelectorAll(".service").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    generateHomes(count);
+
+    drawMap();
+
+    updateStatus();
+
+    document.getElementById("message").innerText =
+        "Choose a service and click the nearest house!";
+}
+
+
+// Select service
+
+function chooseService(service, button) {
+
+    if (gameOver || homes.length === 0) {
+        alert("Please start the game first.");
+        return;
+    }
+
+    selectedService = service;
+
+    document.querySelectorAll(".service").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    document.getElementById("currentService").innerText =
+        service;
+
+    document.getElementById("message").innerText =
+        service + " service selected. Now choose the nearest house.";
+}
+
+
+// Serve a home
+
+function serveHome(id) {
+
+    if (gameOver)
+        return;
+
+    if (!selectedService) {
+        alert("First select Electricity, Food or Water.");
+        return;
+    }
+
+    let home = homes.find(h => h.id === id);
+
+    if (!home || home.served)
+        return;
+
+    // Create priority queue using current unserved homes
+    let pq = new MinHeap();
+
+    homes.forEach(h => {
+        if (!h.served) {
+            pq.insert(h);
+        }
+    });
+
+    // Get nearest home
+    let nearest = pq.extractMin();
+
+    // Check user's selection
+    if (home.id === nearest.id) {
+
+        home.served = true;
+        served++;
+
+        document.getElementById("message").innerText =
+            "Correct! " + selectedService +
+            " delivered to Home " + id + ".";
+
+        drawMap();
+        updateStatus();
+
+        if (served === homes.length) {
+
+            gameOver = true;
+
+            document.getElementById("message").innerText =
+                "🎉 YOU WIN! All homes served in correct order!";
+        }
+
+    } else {
+
+        wrong++;
+        gameOver = true;
+
+        document.getElementById("message").innerText =
+            "❌ GAME OVER! Home " + nearest.id +
+            " was the nearest home. You selected Home " + id + ".";
+
+        updateStatus();
+
+        alert(
+            "Wrong choice!\n" +
+            "The nearest home was Home " + nearest.id +
+            ".\nGame Over!"
+        );
+    }
+}
+
+
+// Update game information
+
+function updateStatus() {
+
+    document.getElementById("total").innerText =
+        homes.length;
+
+    document.getElementById("served").innerText =
+        served;
+
+    document.getElementById("wrong").innerText =
+        wrong;
+
+    document.getElementById("residentCount").innerText =
+        homes.length;
+}
+
+</script>
+
+</body>
+</html>
